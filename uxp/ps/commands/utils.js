@@ -173,6 +173,51 @@ const findLayer = (id, layers) => {
 };
 
 
+const collectLayerIds = (layers) => {
+    if (!layers) {
+        layers = app.activeDocument.layers;
+    }
+
+    let ids = [];
+    for (const layer of layers) {
+        ids.push(layer.id);
+
+        if (layer.layers && layer.layers.length > 0) {
+            ids = ids.concat(collectLayerIds(layer.layers));
+        }
+    }
+
+    return ids;
+};
+
+// Finds the layer created by a batchPlay call. batchPlay does not throw when a
+// command fails, it returns a descriptor with _obj "error" instead.
+// existingIds are the layer ids from before the call (see collectLayerIds).
+const findCreatedLayer = (results, existingIds, commandName) => {
+    const failed = (results || []).find((r) => r && r._obj === "error");
+    if (failed) {
+        throw new Error(
+            `${commandName} : Photoshop reported an error : ${failed.message} (${failed.result})`
+        );
+    }
+
+    const reportedId = results && results[0] && results[0].layerID;
+    let layer = reportedId ? findLayer(reportedId) : null;
+
+    if (!layer) {
+        const newId = collectLayerIds().find((id) => !existingIds.includes(id));
+        layer = newId === undefined ? null : findLayer(newId);
+    }
+
+    if (!layer) {
+        throw new Error(
+            `${commandName} : Photoshop did not create a new layer : ${JSON.stringify(results)}`
+        );
+    }
+
+    return layer;
+};
+
 const findLayerByName = (name, layers) => {
     if (!layers) {
         layers = app.activeDocument.layers;
@@ -322,6 +367,8 @@ const listOpenDocuments = () => {
 }
 
 module.exports = {
+    collectLayerIds,
+    findCreatedLayer,
     findLayerByName,
     generateDocumentInfo,
     listOpenDocuments,

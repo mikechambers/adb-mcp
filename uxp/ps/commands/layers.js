@@ -27,6 +27,8 @@ const fs = require("uxp").storage.localFileSystem;
 const {
     setVisibleAllLayers,
     findLayer,
+    collectLayerIds,
+    findCreatedLayer,
     execute,
     parseColor,
     getAnchorPosition,
@@ -900,10 +902,10 @@ const harmonizeLayer = async (command) => {
             })
         }
 
+        const existingIds = collectLayerIds();
         let o = await action.batchPlay(commands, {});
-        let layerId = o[0].layerID;
 
-        let l = findLayer(layerId);
+        let l = findCreatedLayer(o, existingIds, "harmonizeLayer");
         l.name = newLayerName;
     });
 };
