@@ -1142,11 +1142,7 @@ def clear_selection():
     
     """Clears / deselects the current selection"""
 
-    command = createCommand("selectRectangle", {
-        "feather":0,
-        "antiAlias":True,
-        "bounds":{"top": 0, "left": 0, "bottom": 0, "right": 0}
-    })
+    command = createCommand("clearSelection", {})
 
     return sendCommand(command)
 

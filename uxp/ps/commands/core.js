@@ -31,7 +31,8 @@ const {
     getNewDocumentMode,
     selectLayer,
     findLayer,
-    findLayerByName,
+    collectLayerIds,
+    findCreatedLayer,
     execute,
     tokenify,
     hasActiveSelection,
@@ -338,11 +339,10 @@ const generateImage = async (command) => {
                 ],
             },
         ];
+        const existingIds = collectLayerIds();
         let o = await action.batchPlay(commands, {});
-        let layerId = o[0].layerID;
 
-        //let l = findLayerByName(options.prompt);
-        let l = findLayer(layerId);
+        let l = findCreatedLayer(o, existingIds, "generateImage");
         l.name = options.layerName;
     });
 };
@@ -440,11 +440,10 @@ const generativeFill = async (command) => {
         ];
 
 
+        const existingIds = collectLayerIds();
         let o = await action.batchPlay(commands, {});
-        let id = o[0].layerID;
 
-        //let l = findLayerByName(options.prompt);
-        let l = findLayer(id);
+        let l = findCreatedLayer(o, existingIds, "generativeFill");
         l.name = options.layerName;
     });
 };
@@ -498,8 +497,9 @@ const createDocument = async (command) => {
     let fillColor = parseColor(options.fillColor);
 
     await execute(async () => {
-        await app.createDocument({
+        const doc = await app.createDocument({
             typename: "DocumentCreateOptions",
+            name: options.name,
             width: options.width,
             height: options.height,
             resolution: options.resolution,
@@ -509,7 +509,9 @@ const createDocument = async (command) => {
             profile: "sRGB IEC61966-2.1",
         });
 
-        let background = findLayerByName("Background");
+        // The background layer's name is localized (e.g. "Hintergrund" in German),
+        // so don't look it up by name. A new document has exactly one layer.
+        let background = doc.layers[0];
         background.allLocked = false;
         background.name = "Background";
     });
