@@ -33,7 +33,8 @@ const io = new Server(server, {
     maxHttpBufferSize: 50 * 1024 * 1024,
 });
 
-const PORT = 3001;
+const PORT = Number(process.env.PORT) || 3001;
+const HOST = process.env.HOST || "127.0.0.1";
 // Track clients by application
 const applicationClients = {};
 
@@ -135,8 +136,8 @@ function sendToApplication(packet) {
 // Example: Use this function elsewhere in your code
 // sendToApplication('photoshop', { message: 'Update available' });
 
-server.listen(PORT, () => {
+server.listen(PORT, HOST, () => {
     console.log(
-        `adb-mcp Command proxy server running on ws://localhost:${PORT}`
+        `adb-mcp Command proxy server running on ws://${HOST}:${PORT}`
     );
 });
