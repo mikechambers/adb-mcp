@@ -52,7 +52,7 @@ def list_all_fonts_postscript():
         ])
     
     else:
-        print(f"Unsupported platform: {sys.platform}")
+        print(f"Unsupported platform: {sys.platform}", file=sys.stderr)
         return []
     
     # Get all font files from all directories
@@ -73,34 +73,34 @@ def list_all_fonts_postscript():
             # TrueType Collections (.ttc files) can contain multiple fonts
             if font_path.lower().endswith('.ttc'):
                 try:
-                    ttc = TTFont(font_path, fontNumber=0)
+                    ttc = TTFont(font_path, fontNumber=0, lazy=True)
                     num_fonts = ttc.reader.numFonts
                     ttc.close()
                     
                     # Extract PostScript name from each font in the collection
                     for i in range(num_fonts):
                         try:
-                            font = TTFont(font_path, fontNumber=i)
+                            font = TTFont(font_path, fontNumber=i, lazy=True)
                             ps_name = _extract_postscript_name(font)
                             if ps_name and not ps_name.startswith('.'):
                                 postscript_names.append(ps_name)
                             font.close()
                         except Exception as e:
-                            print(f"Error processing font {i} in collection {font_path}: {e}")
+                            print(f"Error processing font {i} in collection {font_path}: {e}", file=sys.stderr)
                 except Exception as e:
-                    print(f"Error determining number of fonts in collection {font_path}: {e}")
+                    print(f"Error determining number of fonts in collection {font_path}: {e}", file=sys.stderr)
             else:
                 # Regular TTF/OTF file
                 try:
-                    font = TTFont(font_path)
+                    font = TTFont(font_path, lazy=True)
                     ps_name = _extract_postscript_name(font)
                     if ps_name:
                         postscript_names.append(ps_name)
                     font.close()
                 except Exception as e:
-                    print(f"Error processing font {font_path}: {e}")
+                    print(f"Error processing font {font_path}: {e}", file=sys.stderr)
         except Exception as e:
-            print(f"Error with font file {font_path}: {e}")
+            print(f"Error with font file {font_path}: {e}", file=sys.stderr)
  
     return list(set(postscript_names))
 
