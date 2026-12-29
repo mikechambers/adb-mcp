@@ -23,11 +23,13 @@
 from mcp.server.fastmcp import FastMCP, Image
 from core import init, sendCommand, createCommand
 from fonts import list_all_fonts_postscript
+import os
+# numpy is only used for np.frombuffer here; without this, OpenBLAS reserves ~350-416 MB per session.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np
 import base64
 import socket_client
 import sys
-import os
 
 FONT_LIMIT = 1000 #max number of font names to return to AI
 
@@ -1566,10 +1568,16 @@ def get_instructions() -> str:
 
     interpolation_methods: {", ".join(interpolation_methods)}
 
-    fonts: {", ".join(font_names[:FONT_LIMIT])}
+    fonts: {", ".join(_get_font_names()[:FONT_LIMIT])}
     """
 
-font_names = list_all_fonts_postscript()
+_font_names_cache = None
+
+def _get_font_names():
+    global _font_names_cache
+    if _font_names_cache is None:
+        _font_names_cache = list_all_fonts_postscript()
+    return _font_names_cache
 
 interpolation_methods = [
    "AUTOMATIC",
